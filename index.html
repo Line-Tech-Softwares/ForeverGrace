@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forever Grace | Aloe Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-green': '#2E7D32',
+                        'medium-green': '#388E3C',
+                        'fresh-green': '#4CAF50',
+                        'soft-green': '#81C784',
+                        'light-green': '#A5D6A7',
+                        'neutral-grey': '#f5f5f5',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <style id="app-style">
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .hero-section {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('https://cdn.pixabay.com/photo/2020/05/15/17/28/aloe-5174473_1280.jpg');
+            background-size: cover;
+            background-position: center;
+            height: 80vh;
+        }
+        
+        .product-card:hover .product-description {
+            opacity: 1;
+        }
+        
+        .product-description {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .product-image {
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .certification-logo {
+            height: 60px;
+            width: auto;
+        }
+        
+        .product-certification {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #388E3C;
+            color: #388E3C;
+            font-weight: bold;
+        }
+        
+        .cart-flyout {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .cart-flyout.open {
+            transform: translateX(0);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#home" class="flex items-center">
+                <span class="text-dark-green font-bold text-2xl">Forever Grace</span>
+                <i class="fas fa-leaf text-medium-green ml-2"></i>
+            </a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="text-gray-700 hover:text-medium-green transition duration-300">Home</a>
+                <a href="#about" class="text-gray-700 hover:text-medium-green transition duration-300">About Us</a>
+                <a href="#products" class="text-gray-700 hover:text-medium-green transition duration-300">Products</a>
+                <a href="#certifications" class="text-gray-700 hover:text-medium-green transition duration-300">Certifications</a>
+                <a href="#contact" class="text-gray-700 hover:text-medium-green transition duration-300">Contact Us</a>
+            </div>
+            
+            <div class="flex items-center">
+                <button id="cartBtn" class="relative text-gray-700 hover:text-medium-green transition duration-300">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-medium-green text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+                
+                <button id="mobileMenuBtn" class="md:hidden ml-4">
+                    <i class="fas fa-bars text-gray-700 text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white shadow-lg absolute w-full">
+            <div class="container mx-auto px-4 py-2 flex flex-col">
+                <a href="#home" class="py-2 text-gray-700 hover:text-medium-green transition duration-300">Home</a>
+                <a href="#about" class="py-2 text-gray-700 hover:text-medium-green transition duration-300">About Us</a>
+                <a href="#products" class="py-2 text-gray-700 hover:text-medium-green transition duration-300">Products</a>
+                <a href="#certifications" class="py-2 text-gray-700 hover:text-medium-green transition duration-300">Certifications</a>
+                <a href="#contact" class="py-2 text-gray-700 hover:text-medium-green transition duration-300">Contact Us</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Cart Flyout -->
+    <div id="cartFlyout" class="cart-flyout fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-xl z-50 flex flex-col">
+        <div class="p-4 bg-dark-green text-white flex justify-between items-center">
+            <h3 class="text-xl font-bold">Your Cart</h3>
+            <button id="closeCart" class="text-white hover:text-light-green">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div id="cartItems" class="flex-grow overflow-auto p-4">
+            <p id="emptyCartMessage" class="text-center text-gray-500 py-8">Your cart is empty</p>
+            <!-- Cart items will be dynamically added here -->
+        </div>
+        
+        <div class="p-4 border-t border-gray-200">
+            <div class="flex justify-between mb-4">
+                <span class="font-bold">Total:</span>
+                <span id="cartTotal" class="font-bold">R0.00</span>
+            </div>
+            <a href="#checkout" class="block text-center bg-medium-green hover:bg-dark-green text-white py-3 rounded-md transition duration-300 w-full">
+                Proceed to Checkout
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home">
+            <!-- Hero Banner -->
+            <div class="hero-section flex items-center justify-center">
+                <div class="text-center text-white p-8">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4 shadow-text">Pure Aloe Excellence</h1>
+                    <p class="text-xl md:text-2xl mb-8">Nature's goodness in every drop</p>
+                    <a href="#products" class="bg-medium-green hover:bg-dark-green text-white px-8 py-3 rounded-md text-lg transition duration-300 inline-block">Shop Now</a>
+                </div>
+            </div>
+            
+            <!-- Certifications Strip -->
+            <div class="bg-light-green py-6">
+                <div class="container mx-auto px-4">
+                    <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16">
+                        <div class="text-center">
+                            <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Science Council Certified" class="certification-logo mx-auto">
+                            <p class="text-sm mt-2">Aloe Science Council</p>
+                        </div>
+                        <div class="text-center">
+                            <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Kosher Certified" class="certification-logo mx-auto">
+                            <p class="text-sm mt-2">Kosher Certified</p>
+                        </div>
+                        <div class="text-center">
+                            <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Halal Certified" class="certification-logo mx-auto">
+                            <p class="text-sm mt-2">Halal Certified</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Intro -->
+            <div class="py-12 bg-white">
+                <div class="container mx-auto px-4">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <h2 class="text-3xl font-bold mb-6 text-dark-green">Welcome to Forever Grace</h2>
+                        <p class="text-lg mb-8 text-gray-700">
+                            At Forever Grace, we harness the natural healing power of aloe vera to create premium quality products for your health and beauty needs. Our certified organic aloe is grown with care and processed using advanced techniques to preserve its natural goodness.
+                        </p>
+                        <a href="#about" class="text-medium-green hover:text-dark-green font-semibold inline-flex items-center">
+                            Learn more about us
+                            <i class="fas fa-chevron-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Featured Products -->
+            <div class="py-12 bg-neutral-grey">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold mb-10 text-center text-dark-green">Featured Products</h2>
+                    
+                    <div class="swiper featuredSwiper">
+                        <div class="swiper-wrapper pb-10">
+                            <!-- Featured Product 1 -->
+                            <div class="swiper-slide">
+                                <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                                    <img src="https://images.unsplash.com/photo-1619451334792-150fd785ee74?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxBbG9lJTIwVmVyYSUyMEdlbHxlbnwwfHx8fDE3NTkxMjgyOTF8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Vera Gel" class="product-image w-full">
+                                    <div class="p-4">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <h3 class="text-lg font-semibold">Pure Aloe Gel</h3>
+                                            <span class="bg-medium-green text-white px-2 py-1 rounded-md">R159.99</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">100% natural aloe vera extract for skin hydration</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex space-x-1">
+                                                <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                                <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                            </div>
+                                            <button class="add-to-cart bg-dark-green hover:bg-medium-green text-white px-3 py-1 rounded-md transition duration-300 text-sm" data-id="1" data-name="Pure Aloe Gel" data-price="159.99">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Featured Product 2 -->
+                            <div class="swiper-slide">
+                                <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                                    <img src="https://images.unsplash.com/photo-1679584352584-f07655bbadea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw5fHxBbG9lJTIwRmFjZSUyMENyZWFtfGVufDB8fHx8MTc1OTEyODM0MHww&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Face Cream" class="product-image w-full">
+                                    <div class="p-4">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <h3 class="text-lg font-semibold">Aloe Face Cream</h3>
+                                            <span class="bg-medium-green text-white px-2 py-1 rounded-md">R189.99</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Moisturizing face cream with aloe vera extract</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex space-x-1">
+                                                <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                                <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                            </div>
+                                            <button class="add-to-cart bg-dark-green hover:bg-medium-green text-white px-3 py-1 rounded-md transition duration-300 text-sm" data-id="2" data-name="Aloe Face Cream" data-price="189.99">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Featured Product 3 -->
+                            <div class="swiper-slide">
+                                <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                                    <img src="https://images.unsplash.com/photo-1721569849096-ae2da729c005?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxNXx8QWxvZSUyMFBlcmZ1bWV8ZW58MHx8fHwxNzU5MTI4MzAxfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Perfume" class="product-image w-full">
+                                    <div class="p-4">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <h3 class="text-lg font-semibold">Fresh Aloe Perfume</h3>
+                                            <span class="bg-medium-green text-white px-2 py-1 rounded-md">R249.99</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Refreshing fragrance with notes of aloe</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex space-x-1">
+                                                <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                                <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                            </div>
+                                            <button class="add-to-cart bg-dark-green hover:bg-medium-green text-white px-3 py-1 rounded-md transition duration-300 text-sm" data-id="3" data-name="Fresh Aloe Perfume" data-price="249.99">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Featured Product 4 -->
+                            <div class="swiper-slide">
+                                <div class="bg-white rounded-lg overflow-hidden shadow-md">
+                                    <img src="https://images.unsplash.com/photo-1671493229066-f36e86b35841?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwzfHxBbG9lJTIwRXNzZW50aWFsJTIwT2lsfGVufDB8fHx8MTc1OTEyODM3MHww&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Essential Oil" class="product-image w-full">
+                                    <div class="p-4">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <h3 class="text-lg font-semibold">Aloe Essential Oil</h3>
+                                            <span class="bg-medium-green text-white px-2 py-1 rounded-md">R179.99</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Pure essential oil for aromatherapy</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex space-x-1">
+                                                <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                                <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">
+                                            </div>
+                                            <button class="add-to-cart bg-dark-green hover:bg-medium-green text-white px-3 py-1 rounded-md transition duration-300 text-sm" data-id="4" data-name="Aloe Essential Oil" data-price="179.99">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-pagination"></div>
+                    </div>
+                    
+                    <div class="text-center mt-10">
+                        <a href="#products" class="bg-medium-green hover:bg-dark-green text-white px-8 py-3 rounded-md text-lg transition duration-300 inline-block">
+                            Shop All Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- About Us Section -->
+        <section id="about" class="py-16 bg-soft-green">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-12 text-center text-dark-green">About Forever Grace</h2>
+                
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="md:w-1/2">
+                        <img src="https://images.unsplash.com/photo-1623071924017-d2824cf15ae6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxNnx8Rm9yZXZlciUyMEdyYWNlJTIwRmFybXxlbnwwfHx8fDE3NTkxMjgzNTZ8MA&ixlib=rb-4.1.0&q=80&w=1080" alt="Forever Grace Farm" class="rounded-lg shadow-lg w-full h-auto">
+                    </div>
+                    
+                    <div class="md:w-1/2">
+                        <h3 class="text-2xl font-semibold mb-4 text-dark-green">Our Story</h3>
+                        <p class="text-gray-700 mb-4">
+                            Founded in 2018, Forever Grace was born from a passion for harnessing the natural healing power of aloe vera. Our journey began on a small farm in the heart of South Africa, where the perfect climate allows us to grow the finest organic aloe plants.
+                        </p>
+                        <p class="text-gray-700 mb-6">
+                            What started as a small family business has grown into a trusted name in natural aloe products, but we've never lost sight of our core values: quality, sustainability, and ethical production methods.
+                        </p>
+                        
+                        <h3 class="text-2xl font-semibold mb-4 text-dark-green">Our Mission & Values</h3>
+                        <div class="mb-3 flex">
+                            <div class="mr-4 text-medium-green"><i class="fas fa-leaf text-xl"></i></div>
+                            <div>
+                                <h4 class="font-semibold">Quality First</h4>
+                                <p class="text-gray-700">We are committed to producing the highest quality aloe products, backed by scientific certification.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 flex">
+                            <div class="mr-4 text-medium-green"><i class="fas fa-globe-africa text-xl"></i></div>
+                            <div>
+                                <h4 class="font-semibold">Sustainability</h4>
+                                <p class="text-gray-700">Our farming and production practices are designed to minimize environmental impact.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 flex">
+                            <div class="mr-4 text-medium-green"><i class="fas fa-certificate text-xl"></i></div>
+                            <div>
+                                <h4 class="font-semibold">Certified Excellence</h4>
+                                <p class="text-gray-700">All our products meet strict international standards for quality and purity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Products Section -->
+        <section id="products" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-10 text-center text-dark-green">Our Products</h2>
+                
+                <!-- Category Tabs -->
+                <div class="flex flex-wrap justify-center mb-10 border-b">
+                    <button class="category-tab tab-active py-2 px-4 mx-2" data-category="all">All Products</button>
+                    <button class="category-tab py-2 px-4 mx-2" data-category="gels">Aloe Gels</button>
+                    <button class="category-tab py-2 px-4 mx-2" data-category="skincare">Skin Care</button>
+                    <button class="category-tab py-2 px-4 mx-2" data-category="oils">Oils</button>
+                    <button class="category-tab py-2 px-4 mx-2" data-category="perfumes">Perfumes & Others</button>
+                </div>
+                
+                <!-- Product Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="productGrid">
+                    <!-- Product cards will be dynamically loaded here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Checkout Section -->
+        <section id="checkout" class="py-16 bg-neutral-grey hidden">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-10 text-center text-dark-green">Checkout</h2>
+                
+                <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+                    <!-- Order Summary -->
+                    <div class="p-6 bg-light-green">
+                        <h3 class="text-xl font-semibold mb-4">Order Summary</h3>
+                        <div id="checkoutItems" class="divide-y divide-gray-200">
+                            <!-- Checkout items will be dynamically added here -->
+                        </div>
+                        
+                        <div class="mt-4 text-right">
+                            <p class="text-lg font-bold">Total: <span id="checkoutTotal">R0.00</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Form -->
+                    <form id="checkoutForm" class="p-6">
+                        <h3 class="text-xl font-semibold mb-4">Customer Details</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label for="name" class="block text-gray-700 mb-1">Full Name *</label>
+                                <input type="text" id="name" name="name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div>
+                                <label for="email" class="block text-gray-700 mb-1">Email Address *</label>
+                                <input type="email" id="email" name="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div>
+                                <label for="phone" class="block text-gray-700 mb-1">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div>
+                                <label for="address" class="block text-gray-700 mb-1">Delivery Address *</label>
+                                <textarea id="address" name="address" rows="2" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Information -->
+                        <div class="bg-neutral-grey p-4 rounded-md mb-6">
+                            <h4 class="font-semibold mb-2">Payment Instructions</h4>
+                            <p class="mb-2">Please make payment via EFT to the following account:</p>
+                            <div class="bg-white p-3 rounded-md mb-4">
+                                <p><strong>Bank:</strong> First National Bank</p>
+                                <p><strong>Account Name:</strong> Forever Grace (Pty) Ltd</p>
+                                <p><strong>Account Number:</strong> 62123456789</p>
+                                <p><strong>Branch Code:</strong> 250655</p>
+                                <p><strong>Reference:</strong> <span id="orderReference">FG-</span></p>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="pop" class="block text-gray-700 mb-1">Upload Proof of Payment *</label>
+                                <input type="file" id="pop" name="pop" accept="image/*, application/pdf" required class="w-full p-2 border border-gray-300 rounded-md">
+                                <p class="text-sm text-gray-500 mt-1">Accepted formats: JPG, PNG, PDF (max 5MB)</p>
+                            </div>
+                            
+                            <div class="text-sm text-gray-600">
+                                <p>Alternatively, you can send your proof of payment to:</p>
+                                <p class="mt-1">
+                                    <a href="https://wa.me/27123456789" class="text-medium-green hover:text-dark-green" target="_blank">
+                                        <i class="fab fa-whatsapp"></i> WhatsApp: +27 12 345 6789
+                                    </a>
+                                </p>
+                                <p class="mt-1">
+                                    <a href="mailto:orders@forevergrace.co.za" class="text-medium-green hover:text-dark-green">
+                                        <i class="fas fa-envelope"></i> Email: orders@forevergrace.co.za
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" id="placeOrderBtn" class="bg-medium-green hover:bg-dark-green text-white px-8 py-3 rounded-md text-lg transition duration-300 inline-block disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Order Confirmation Section (Hidden by default) -->
+        <section id="orderConfirmation" class="py-16 bg-neutral-grey hidden">
+            <div class="container mx-auto px-4">
+                <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-8 text-center">
+                    <div class="text-6xl text-medium-green mb-6">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-4 text-dark-green">Thank You for Your Order!</h2>
+                    <p class="text-lg mb-6">Your order has been received and is being processed.</p>
+                    <div class="bg-neutral-grey p-4 rounded-md mb-6 text-left">
+                        <p><strong>Order Reference:</strong> <span id="confirmationReference">FG-</span></p>
+                        <p><strong>Total Amount:</strong> <span id="confirmationAmount">R0.00</span></p>
+                    </div>
+                    <p class="mb-6">A confirmation email has been sent to your email address with all the details of your order.</p>
+                    <a href="#home" class="bg-medium-green hover:bg-dark-green text-white px-6 py-2 rounded-md transition duration-300 inline-block">
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Certifications Section -->
+        <section id="certifications" class="py-16 bg-soft-green">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-10 text-center text-dark-green">Our Certifications</h2>
+                
+                <div class="max-w-4xl mx-auto">
+                    <!-- Certification 1 -->
+                    <div class="flex flex-col md:flex-row items-center bg-white rounded-lg shadow-md overflow-hidden mb-8">
+                        <div class="md:w-1/3 p-6 flex justify-center bg-light-green">
+                            <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Aloe Science Council" class="h-32">
+                        </div>
+                        <div class="md:w-2/3 p-6">
+                            <h3 class="text-xl font-semibold mb-2 text-dark-green">Aloe Science Council Certified</h3>
+                            <p class="text-gray-700">
+                                The International Aloe Science Council certification confirms that our aloe products contain genuine aloe vera of the highest quality. This certification involves rigorous testing to verify the purity, potency, and safety of all aloe ingredients used in our formulations.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Certification 2 -->
+                    <div class="flex flex-col md:flex-row items-center bg-white rounded-lg shadow-md overflow-hidden mb-8 md:flex-row-reverse">
+                        <div class="md:w-1/3 p-6 flex justify-center bg-light-green">
+                            <img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Kosher Certified" class="h-32">
+                        </div>
+                        <div class="md:w-2/3 p-6">
+                            <h3 class="text-xl font-semibold mb-2 text-dark-green">Kosher Certified</h3>
+                            <p class="text-gray-700">
+                                Our products are certified Kosher, meaning they meet the dietary requirements of Jewish law. This certification ensures that our production processes and ingredients comply with Kosher standards, making our products suitable for consumers who observe these religious dietary guidelines.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Certification 3 -->
+                    <div class="flex flex-col md:flex-row items-center bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="md:w-1/3 p-6 flex justify-center bg-light-green">
+                            <img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Halal Certified" class="h-32">
+                        </div>
+                        <div class="md:w-2/3 p-6">
+                            <h3 class="text-xl font-semibold mb-2 text-dark-green">Halal Certified</h3>
+                            <p class="text-gray-700">
+                                Our Halal certification confirms that our products comply with Islamic law and are permissible for use by Muslims. This certification ensures that our ingredients and manufacturing processes meet strict Halal requirements, making our products accessible to a wider range of consumers.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-10 text-center text-dark-green">Contact Us</h2>
+                
+                <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div>
+                        <form id="contactForm" class="bg-neutral-grey p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-6 text-dark-green">Send us a message</h3>
+                            
+                            <div class="mb-4">
+                                <label for="contactName" class="block text-gray-700 mb-1">Your Name *</label>
+                                <input type="text" id="contactName" name="contactName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="contactEmail" class="block text-gray-700 mb-1">Email Address *</label>
+                                <input type="email" id="contactEmail" name="contactEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="contactSubject" class="block text-gray-700 mb-1">Subject</label>
+                                <input type="text" id="contactSubject" name="contactSubject" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="contactMessage" class="block text-gray-700 mb-1">Message *</label>
+                                <textarea id="contactMessage" name="contactMessage" rows="5" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medium-green"></textarea>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="bg-medium-green hover:bg-dark-green text-white px-6 py-3 rounded-md transition duration-300">
+                                    Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div>
+                        <div class="bg-neutral-grey p-6 rounded-lg shadow-md h-full">
+                            <h3 class="text-xl font-semibold mb-6 text-dark-green">Get in touch</h3>
+                            
+                            <div class="mb-6">
+                                <div class="flex items-center mb-3">
+                                    <div class="text-medium-green text-xl mr-4">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Address</h4>
+                                        <p class="text-gray-700">123 Aloe Way, Nature Park, Cape Town, 8001</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center mb-3">
+                                    <div class="text-medium-green text-xl mr-4">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Phone</h4>
+                                        <p class="text-gray-700">+27 12 345 6789</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center mb-3">
+                                    <div class="text-medium-green text-xl mr-4">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Email</h4>
+                                        <p class="text-gray-700">info@forevergrace.co.za</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center mb-6">
+                                    <div class="text-medium-green text-xl mr-4">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Operating Hours</h4>
+                                        <p class="text-gray-700">Monday – Friday: 8:00 AM – 6:00 PM</p>
+                                        <p class="text-gray-700">Saturday: 9:00 AM – 3:00 PM</p>
+                                        <p class="text-gray-700">Sunday: Closed</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold mb-3">Connect with us</h4>
+                                
+                                <div class="flex flex-wrap gap-4">
+                                    <a href="javascript:void(0)" class="bg-white h-12 w-12 rounded-full flex items-center justify-center hover:bg-medium-green hover:text-white transition duration-300 text-medium-green">
+                                        <i class="fab fa-facebook-f text-xl"></i>
+                                    </a>
+                                    
+                                    <a href="javascript:void(0)" class="bg-white h-12 w-12 rounded-full flex items-center justify-center hover:bg-medium-green hover:text-white transition duration-300 text-medium-green">
+                                        <i class="fab fa-instagram text-xl"></i>
+                                    </a>
+                                    
+                                    <a href="javascript:void(0)" class="bg-white h-12 w-12 rounded-full flex items-center justify-center hover:bg-medium-green hover:text-white transition duration-300 text-medium-green">
+                                        <i class="fab fa-tiktok text-xl"></i>
+                                    </a>
+                                    
+                                    <a href="https://wa.me/27123456789" target="_blank" class="bg-white h-12 w-12 rounded-full flex items-center justify-center hover:bg-medium-green hover:text-white transition duration-300 text-medium-green">
+                                        <i class="fab fa-whatsapp text-xl"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-dark-green text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Forever Grace</h3>
+                    <p class="mb-4">Your trusted source for premium aloe vera products. Certified for quality, purity, and excellence.</p>
+                    <div class="flex space-x-4">
+                        <a href="javascript:void(0)" class="hover:text-light-green transition duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="hover:text-light-green transition duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="hover:text-light-green transition duration-300">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="hover:text-light-green transition duration-300">Home</a></li>
+                        <li><a href="#about" class="hover:text-light-green transition duration-300">About Us</a></li>
+                        <li><a href="#products" class="hover:text-light-green transition duration-300">Products</a></li>
+                        <li><a href="#certifications" class="hover:text-light-green transition duration-300">Certifications</a></li>
+                        <li><a href="#contact" class="hover:text-light-green transition duration-300">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Operating Hours</h3>
+                    <ul class="space-y-2 text-neutral-grey">
+                        <li class="flex justify-between">
+                            <span>Monday – Friday:</span>
+                            <span>8:00 AM – 6:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Saturday:</span>
+                            <span>9:00 AM – 3:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday:</span>
+                            <span>Closed</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-600 mt-8 pt-8 text-center">
+                <p>&copy; 2025 Forever Grace. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script id="app-script">
+        // Product Database
+        const productDatabase = [
+            {
+                id: 1,
+                name: "Pure Aloe Gel",
+                price: 159.99,
+                description: "100% natural aloe vera extract for skin hydration",
+                category: "gels",
+                certifications: ["aloe", "kosher"],
+                image: "https://images.unsplash.com/photo-1619451334792-150fd785ee74?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxBbG9lJTIwVmVyYSUyMEdlbHxlbnwwfHx8fDE3NTkxMjgyOTF8MA&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 2,
+                name: "Aloe Face Cream",
+                price: 189.99,
+                description: "Moisturizing face cream with aloe vera extract",
+                category: "skincare",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1679584352584-f07655bbadea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw5fHxBbG9lJTIwRmFjZSUyMENyZWFtfGVufDB8fHx8MTc1OTEyODM0MHww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 3,
+                name: "Fresh Aloe Perfume",
+                price: 249.99,
+                description: "Refreshing fragrance with notes of aloe",
+                category: "perfumes",
+                certifications: ["aloe", "halal"],
+                image: "https://images.unsplash.com/photo-1721569849096-ae2da729c005?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxNXx8QWxvZSUyMFBlcmZ1bWV8ZW58MHx8fHwxNzU5MTI4MzAxfDA&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 4,
+                name: "Aloe Essential Oil",
+                price: 179.99,
+                description: "Pure essential oil for aromatherapy",
+                category: "oils",
+                certifications: ["aloe", "kosher"],
+                image: "https://images.unsplash.com/photo-1671493229066-f36e86b35841?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwzfHxBbG9lJTIwRXNzZW50aWFsJTIwT2lsfGVufDB8fHx8MTc1OTEyODM3MHww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 5,
+                name: "Aloe Hand Cream",
+                price: 89.99,
+                description: "Soothing hand cream for dry skin",
+                category: "skincare",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1599671230528-278b4e163ce5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw4fHxBbG9lJTIwSGFuZCUyMENyZWFtfGVufDB8fHx8MTc1OTEyODQ5NXww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 6,
+                name: "Aloe Lip Balm",
+                price: 49.99,
+                description: "Hydrating lip balm with aloe vera",
+                category: "skincare",
+                certifications: ["aloe", "kosher"],
+                image: "https://images.unsplash.com/photo-1660732437775-855adf00ac4a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxBbG9lJTIwTGlwJTIwQmFsbXxlbnwwfHx8fDE3NTkxMjg0NjF8MA&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 7,
+                name: "Aloe Massage Oil",
+                price: 129.99,
+                description: "Relaxing massage oil with aloe extract",
+                category: "oils",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1662467191034-9cc663f1de92?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw0fHxBbG9lJTIwTWFzc2FnZSUyME9pbHxlbnwwfHx8fDE3NTkxMjg1MjN8MA&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 8,
+                name: "Concentrated Aloe Gel",
+                price: 199.99,
+                description: "Extra strength aloe vera gel for sunburns",
+                category: "gels",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1589615452253-b1db690dcc12?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxDb25jZW50cmF0ZWQlMjBBbG9lJTIwR2VsfGVufDB8fHx8MTc1OTEyODM4OHww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 9,
+                name: "Aloe Body Wash",
+                price: 119.99,
+                description: "Gentle body wash with aloe vera",
+                category: "skincare",
+                certifications: ["aloe", "kosher"],
+                image: "https://images.unsplash.com/photo-1589698272390-0501a07619bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw0fHxBbG9lJTIwQm9keSUyMFdhc2h8ZW58MHx8fHwxNzU5MTI4NDEyfDA&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 10,
+                name: "Aloe Hair Serum",
+                price: 169.99,
+                description: "Nourishing hair serum with aloe vera",
+                category: "oils",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1638609269267-f0128098a809?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHw2fHxBbG9lJTIwSGFpciUyMFNlcnVtfGVufDB8fHx8MTc1OTEyODU2OXww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 11,
+                name: "Aloe Room Spray",
+                price: 119.99,
+                description: "Refreshing room fragrance with aloe notes",
+                category: "perfumes",
+                certifications: ["aloe", "kosher"],
+                image: "https://images.unsplash.com/photo-1629732048532-d809cada61c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwzfHxBbG9lJTIwUm9vbSUyMFNwcmF5fGVufDB8fHx8MTc1OTEyODU3OXww&ixlib=rb-4.1.0&q=80&w=1080"
+            },
+            {
+                id: 12,
+                name: "Aloe After Sun Gel",
+                price: 149.99,
+                description: "Soothing after sun gel with cooling effect",
+                category: "gels",
+                certifications: ["aloe", "kosher", "halal"],
+                image: "https://images.unsplash.com/photo-1613216514014-edb92d8e3e8d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxM3x8QWxvZSUyMEFmdGVyJTIwU3VuJTIwR2VsfGVufDB8fHx8MTc1OTEyODU1MHww&ixlib=rb-4.1.0&q=80&w=1080"
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Swiper
+            const featuredSwiper = new Swiper('.featuredSwiper', {
+                slidesPerView: 1,
+                spaceBetween: 20,
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 2,
+                    },
+                    1024: {
+                        slidesPerView: 3,
+                    },
+                    1280: {
+                        slidesPerView: 4,
+                    }
+                }
+            });
+            
+            // Mobile Menu Toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // Cart Flyout
+            const cartBtn = document.getElementById('cartBtn');
+            const closeCartBtn = document.getElementById('closeCart');
+            const cartFlyout = document.getElementById('cartFlyout');
+            
+            cartBtn.addEventListener('click', function() {
+                cartFlyout.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            closeCartBtn.addEventListener('click', function() {
+                cartFlyout.classList.remove('open');
+                document.body.style.overflow = '';
+            });
+            
+            // Load Products
+            loadProducts('all');
+            
+            // Category Tab Functionality
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    categoryTabs.forEach(t => t.classList.remove('tab-active'));
+                    this.classList.add('tab-active');
+                    loadProducts(this.dataset.category);
+                });
+            });
+            
+            // Initialize cart from localStorage
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            updateCartUI();
+            
+            // Generate random order reference
+            const randomRef = 'FG-' + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('orderReference').textContent = randomRef;
+            
+            // Form validation for checkout
+            const checkoutForm = document.getElementById('checkoutForm');
+            const popUpload = document.getElementById('pop');
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            
+            const formFields = ['name', 'email', 'phone', 'address'];
+            
+            // Check if all required fields are filled and POP uploaded
+            formFields.forEach(field => {
+                const input = document.getElementById(field);
+                input.addEventListener('input', checkFormValidity);
+            });
+            
+            popUpload.addEventListener('change', checkFormValidity);
+            
+            function checkFormValidity() {
+                let valid = true;
+                
+                formFields.forEach(field => {
+                    const input = document.getElementById(field);
+                    if (!input.value.trim()) {
+                        valid = false;
+                    }
+                });
+                
+                if (!popUpload.files || !popUpload.files.length) {
+                    valid = false;
+                }
+                
+                placeOrderBtn.disabled = !valid;
+            }
+            
+            // Handle checkout form submission
+            checkoutForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                const orderData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    orderReference: randomRef,
+                    total: calculateCartTotal(),
+                    items: cart
+                };
+                
+                // In a real app, we would send this data to an API
+                console.log('Order data to be sent:', orderData);
+                
+                // Store confirmation data for display
+                document.getElementById('confirmationReference').textContent = randomRef;
+                document.getElementById('confirmationAmount').textContent = formatPrice(calculateCartTotal());
+                
+                // Show confirmation, hide checkout
+                document.getElementById('checkout').classList.add('hidden');
+                document.getElementById('orderConfirmation').classList.remove('hidden');
+                
+                // Clear cart
+                cart = [];
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+                
+                // Scroll to confirmation
+                document.getElementById('orderConfirmation').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Handle contact form submission
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                const contactData = {
+                    name: document.getElementById('contactName').value,
+                    email: document.getElementById('contactEmail').value,
+                    subject: document.getElementById('contactSubject').value,
+                    message: document.getElementById('contactMessage').value
+                };
+                
+                // In a real app, we would send this data to an API
+                console.log('Contact form data to be sent:', contactData);
+                
+                // Show success message
+                alert('Thank you for your message! We will get back to you soon.');
+                
+                // Clear form
+                contactForm.reset();
+            });
+            
+            // Navigation and section handling
+            const navLinks = document.querySelectorAll('nav a, .container a');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    const href = this.getAttribute('href');
+                    
+                    if (href.startsWith('#')) {
+                        event.preventDefault();
+                        
+                        // Hide all sections except footer
+                        const sections = document.querySelectorAll('main > section');
+                        sections.forEach(section => {
+                            section.classList.add('hidden');
+                        });
+                        
+                        if (href === '#home') {
+                            document.getElementById('home').classList.remove('hidden');
+                        } else if (href === '#about') {
+                            document.getElementById('about').classList.remove('hidden');
+                        } else if (href === '#products') {
+                            document.getElementById('products').classList.remove('hidden');
+                        } else if (href === '#certifications') {
+                            document.getElementById('certifications').classList.remove('hidden');
+                        } else if (href === '#contact') {
+                            document.getElementById('contact').classList.remove('hidden');
+                        } else if (href === '#checkout') {
+                            document.getElementById('checkout').classList.remove('hidden');
+                        }
+                        
+                        // Close mobile menu if open
+                        document.getElementById('mobileMenu').classList.add('hidden');
+                        
+                        // Scroll to top of the section
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+            
+            // Show home section by default
+            document.getElementById('home').classList.remove('hidden');
+        });
+        
+        // Functions
+        function loadProducts(category) {
+            const productGrid = document.getElementById('productGrid');
+            productGrid.innerHTML = '';
+            
+            let productsToShow = productDatabase;
+            
+            if (category !== 'all') {
+                productsToShow = productDatabase.filter(product => product.category === category);
+            }
+            
+            productsToShow.forEach(product => {
+                const productCard = createProductCard(product);
+                productGrid.appendChild(productCard);
+            });
+        }
+        
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card bg-white rounded-lg overflow-hidden shadow-md relative';
+            
+            // Create certification badges
+            let certBadges = '';
+            if (product.certifications.includes('aloe')) {
+                certBadges += '<img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">';
+            }
+            if (product.certifications.includes('kosher')) {
+                certBadges += '<img src="https://images.unsplash.com/photo-1646995894538-5d7ff3bffdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwxfHxLb3NoZXIlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjU0fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">';
+            }
+            if (product.certifications.includes('halal')) {
+                certBadges += '<img src="https://images.unsplash.com/photo-1575403992565-5dcb7961abd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NjkwMjR8MHwxfHNlYXJjaHwyfHxBbG9lJTIwU2NpZW5jZSUyMENvdW5jaWwlMjBDZXJ0aWZpZWR8ZW58MHx8fHwxNzU5MTI4MjczfDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Certified" class="product-certification">';
+            }
+            
+            card.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" class="product-image w-full">
+                <div class="absolute inset-0 bg-black bg-opacity-50 product-description flex items-center justify-center">
+                    <p class="text-white text-center p-4">${product.description}</p>
+                </div>
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-lg font-semibold">${product.name}</h3>
+                        <span class="bg-medium-green text-white px-2 py-1 rounded-md">R${product.price.toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-1">
+                            ${certBadges}
+                        </div>
+                        <button class="add-to-cart bg-dark-green hover:bg-medium-green text-white px-3 py-1 rounded-md transition duration-300 text-sm" 
+                                data-id="${product.id}" 
+                                data-name="${product.name}" 
+                                data-price="${product.price}">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listener to Add to Cart button
+            const addToCartBtn = card.querySelector('.add-to-cart');
+            addToCartBtn.addEventListener('click', function() {
+                addToCart(product);
+            });
+            
+            return card;
+        }
+        
+        function addToCart(product) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Check if product already in cart
+            const existingItem = cart.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            
+            // Show cart flyout
+            document.getElementById('cartFlyout').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function updateCartUI() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const emptyCartMessage = document.getElementById('emptyCartMessage');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutItems = document.getElementById('checkoutItems');
+            const checkoutTotal = document.getElementById('checkoutTotal');
+            
+            // Update cart count
+            cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+            
+            // Update cart items
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyCartMessage.classList.remove('hidden');
+            } else {
+                emptyCartMessage.classList.add('hidden');
+                
+                cart.forEach(item => {
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'flex items-center justify-between mb-4 pb-4 border-b border-gray-200';
+                    
+                    cartItem.innerHTML = `
+                        <div class="flex items-center">
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md mr-3">
+                            <div>
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <div class="flex items-center mt-1">
+                                    <button class="decrease-qty bg-gray-200 hover:bg-gray-300 w-6 h-6 rounded-full flex items-center justify-center" data-id="${item.id}">
+                                        <i class="fas fa-minus text-xs"></i>
+                                    </button>
+                                    <span class="mx-2">${item.quantity}</span>
+                                    <button class="increase-qty bg-gray-200 hover:bg-gray-300 w-6 h-6 rounded-full flex items-center justify-center" data-id="${item.id}">
+                                        <i class="fas fa-plus text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-semibold">R${formatPrice(item.price * item.quantity)}</p>
+                            <button class="remove-item text-red-500 hover:text-red-700 text-sm mt-1" data-id="${item.id}">Remove</button>
+                        </div>
+                    `;
+                    
+                    cartItemsContainer.appendChild(cartItem);
+                    
+                    // Add event listeners for quantity changes and item removal
+                    const decreaseBtn = cartItem.querySelector('.decrease-qty');
+                    const increaseBtn = cartItem.querySelector('.increase-qty');
+                    const removeBtn = cartItem.querySelector('.remove-item');
+                    
+                    decreaseBtn.addEventListener('click', () => updateItemQuantity(item.id, -1));
+                    increaseBtn.addEventListener('click', () => updateItemQuantity(item.id, 1));
+                    removeBtn.addEventListener('click', () => removeItemFromCart(item.id));
+                });
+            }
+            
+            // Update cart total
+            cartTotal.textContent = 'R' + formatPrice(calculateCartTotal());
+            
+            // Update checkout items
+            if (checkoutItems) {
+                checkoutItems.innerHTML = '';
+                
+                cart.forEach(item => {
+                    const checkoutItem = document.createElement('div');
+                    checkoutItem.className = 'flex justify-between items-center py-2';
+                    
+                    checkoutItem.innerHTML = `
+                        <div>
+                            <span class="font-medium">${item.name}</span>
+                            <span class="text-gray-600"> × ${item.quantity}</span>
+                        </div>
+                        <div class="font-medium">R${formatPrice(item.price * item.quantity)}</div>
+                    `;
+                    
+                    checkoutItems.appendChild(checkoutItem);
+                });
+                
+                // Update checkout total
+                if (checkoutTotal) {
+                    checkoutTotal.textContent = 'R' + formatPrice(calculateCartTotal());
+                }
+            }
+        }
+        
+        function updateItemQuantity(itemId, change) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const itemIndex = cart.findIndex(item => item.id === itemId);
+            
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += change;
+                
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+            }
+        }
+        
+        function removeItemFromCart(itemId) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const newCart = cart.filter(item => item.id !== itemId);
+            
+            localStorage.setItem('cart', JSON.stringify(newCart));
+            updateCartUI();
+        }
+        
+        function calculateCartTotal() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        }
+        
+        function formatPrice(price) {
+            return price.toFixed(2);
+        }
+    </script>
+</body>
+</html>
